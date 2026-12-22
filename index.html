@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教職員資安與數位研習查詢系統</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #065f46;
+      --yellow-bg: #fffbeb;
+      --yellow-border: #fde68a;
+      --yellow-text: #92400e;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #991b1b;
+      --gray-bg: #f1f5f9;
+      --gray-border: #cbd5e1;
+      --gray-text: #475569;
+      --purple: #6d28d9;
+      --purple-hover: #5b21b6;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: linear-gradient(180deg, #e0f2fe 0%, var(--bg) 240px, var(--bg) 100%);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 28px 16px 48px;
+    }
+
+    /* 頁首 */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.25);
+      color: #ffffff;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-main);
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* 卡片共用樣式 */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .card-elevated {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* 未設定警示 */
+    .config-warning {
+      background: var(--yellow-bg);
+      border: 1px solid var(--yellow-border);
+      color: var(--yellow-text);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .config-warning code {
+      background: rgba(146, 64, 14, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+    }
+
+    /* 搜尋區塊 */
+    .search-label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 50px;
+      padding: 0 38px 0 16px;
+      font-size: 1.05rem;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .clear-btn:hover {
+      background: #cbd5e1;
+      color: #0f172a;
+    }
+
+    .search-btn {
+      height: 50px;
+      padding: 0 24px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .search-btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .search-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .search-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .search-hint {
+      margin: 10px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .spinner {
+      width: 17px;
+      height: 17px;
+      border: 2.5px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 結果區淡入動畫 */
+    .result-section {
+      animation: fadeIn 0.28s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 訊息提示卡 */
+    .notice-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .notice-error {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .notice-leave {
+      background: var(--gray-bg);
+      border-color: var(--gray-border);
+      color: #334155;
+      text-align: center;
+      padding: 28px 20px;
+    }
+
+    .notice-leave .leave-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin: 8px 0 4px;
+      color: var(--text-main);
+    }
+
+    .notice-leave .leave-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* 個人標題列 */
+    .person-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .person-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    .year-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* 4 項狀態總覽 */
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .status-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .status-item-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      max-width: 100%;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .badge-green {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-yellow {
+      background: var(--yellow-bg);
+      color: var(--yellow-text);
+      border: 1px solid var(--yellow-border);
+    }
+
+    .badge-red {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
+    }
+
+    .badge-gray {
+      background: var(--gray-bg);
+      color: var(--gray-text);
+      border: 1px solid var(--gray-border);
+    }
+
+    .pass-meta {
+      font-size: 0.8rem;
+      color: var(--green-text);
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    /* 退件修正警示卡 */
+    .reject-card {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .reject-title {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--red-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .reject-reason-box {
+      background: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .reject-hint {
+      margin: 10px 0 0;
+      font-size: 0.86rem;
+      color: var(--red-text);
+    }
+
+    /* 建議參加研習主卡 */
+    .rec-card {
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1.5px solid var(--border);
+    }
+
+    .rec-course {
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+      border-color: #bfdbfe;
+    }
+
+    .rec-pending {
+      background: var(--yellow-bg);
+      border-color: var(--yellow-border);
+    }
+
+    .rec-done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+
+    .rec-eyebrow {
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin: 0 0 6px;
+      color: var(--primary);
+    }
+
+    .rec-pending .rec-eyebrow { color: var(--yellow-text); }
+    .rec-done .rec-eyebrow { color: var(--green-text); }
+
+    .rec-heading {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .rec-done .rec-heading { color: var(--green-text); }
+    .rec-pending .rec-heading { color: var(--yellow-text); }
+
+    .rec-message {
+      margin: 0 0 14px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .rec-done .rec-message { color: #065f46; }
+    .rec-pending .rec-message { color: #92400e; }
+
+    .course-box {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .course-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 0 0 6px;
+    }
+
+    .course-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0 0 14px;
+    }
+
+    .done-detail-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--green-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      font-size: 0.92rem;
+      color: var(--green-text);
+    }
+
+    /* 按鈕樣式 */
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 0.2s, transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-link:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary-link {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+
+    .btn-primary-link:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger-link {
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2);
+    }
+
+    .btn-danger-link:hover {
+      background: #b91c1c;
+    }
+
+    .btn-upload-link {
+      background: var(--purple);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.22);
+    }
+
+    .btn-upload-link:hover {
+      background: var(--purple-hover);
+    }
+
+    .no-url-note {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--gray-bg);
+      color: var(--gray-text);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    /* 底部上傳區塊 */
+    .upload-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .upload-section p {
+      margin: 0 0 12px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 0.82rem;
+      color: var(--text-light);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 520px) {
+      .container {
+        padding: 20px 12px 36px;
+      }
+      .header h1 {
+        font-size: 1.32rem;
+      }
+      .search-form {
+        flex-direction: column;
+      }
+      .search-btn {
+        width: 100%;
+      }
+      .status-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- 頁首抬頭 -->
+    <header class="header">
+      <div class="header-icon" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <h1>教職員資安與數位研習查詢系統</h1>
+      <p>輸入姓名即可查詢各項指定研習完成狀態與建議課程</p>
+    </header>
+
+    <!-- 管理員未設定 API_URL 時的提醒 -->
+    <div id="configWarning" class="config-warning hidden" role="alert">
+      <strong>尚未設定 GAS API 網址：</strong>請管理員開啟 <code>index.html</code>，將 <code>API_URL</code> 常數替換為部署後的 Google Apps Script 網頁應用程式網址（結尾為 <code>/exec</code>）。
+    </div>
+
+    <!-- 姓名查詢卡片 -->
+    <section class="card card-elevated" aria-label="姓名查詢">
+      <label class="search-label" for="nameInput">請輸入您的中文全名</label>
+      <form id="searchForm" class="search-form" novalidate>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="nameInput"
+            class="search-input"
+            placeholder="例如：王大明"
+            autocomplete="off"
+            inputmode="text"
+            maxlength="40"
+          >
+          <button type="button" id="clearBtn" class="clear-btn" aria-label="清除輸入">×</button>
+        </div>
+        <button type="submit" id="searchBtn" class="search-btn">
+          <span id="searchSpinner" class="spinner hidden" aria-hidden="true"></span>
+          <span id="searchBtnText">查詢進度</span>
+        </button>
+      </form>
+      <p class="search-hint">輸入時系統會自動去除空白；支援按 Enter 鍵直接查詢。</p>
+    </section>
+
+    <!-- 查詢結果顯示區 -->
+    <section id="resultArea" aria-live="polite"></section>
+
+    <!-- 底部：證書上傳系統按鈕 -->
+    <section class="upload-section" aria-label="證書上傳系統">
+      <p>已完成研習並取得 PDF 證明嗎？請點選下方按鈕前往上傳</p>
+      <a
+        href="https://sites.google.com/view/ftjh-certificate"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-link btn-upload-link"
+      >
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        證書上傳系統
+      </a>
+    </section>
+
+    <footer class="footer-note">
+      資料即時連動管理端最新審核結果，如對狀態有疑問請洽學校承辦單位。
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ★ 請於此處填入部署 API.gs 後取得的網頁應用程式網址（結尾為 /exec）
+    // =========================================================================
+    const API_URL = "請填入您的_GAS_API_網址";
+    const REQUEST_TIMEOUT_MS = 25000;
+
+    const searchForm = document.getElementById("searchForm");
+    const nameInput = document.getElementById("nameInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchBtnText = document.getElementById("searchBtnText");
+    const searchSpinner = document.getElementById("searchSpinner");
+    const resultArea = document.getElementById("resultArea");
+    const configWarning = document.getElementById("configWarning");
+
+    let isRequesting = false;
+
+    function isApiConfigured() {
+      const trimmed = (API_URL || "").trim();
+      return /^https:\/\/script\.google\.com\//i.test(trimmed);
+    }
+
+    function isSafeHttpUrl(url) {
+      return typeof url === "string" && /^https?:\/\/\S+/i.test(url.trim());
+    }
+
+    function updateClearBtn() {
+      clearBtn.style.display = nameInput.value.length > 0 ? "flex" : "none";
+    }
+
+    function setLoading(loading) {
+      isRequesting = loading;
+      searchBtn.disabled = loading;
+      nameInput.disabled = loading;
+      searchSpinner.classList.toggle("hidden", !loading);
+      searchBtnText.textContent = loading ? "查詢中..." : "查詢進度";
+    }
+
+    function createEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function createExternalLink(url, text, className) {
+      const a = createEl("a", className, text);
+      a.href = url.trim();
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "17");
+      svg.setAttribute("height", "17");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+
+      const p1 = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p1.setAttribute("d", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6");
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      poly.setAttribute("points", "15 3 21 3 21 9");
+      const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      line.setAttribute("x1", "10");
+      line.setAttribute("y1", "14");
+      line.setAttribute("x2", "21");
+      line.setAttribute("y2", "3");
+
+      svg.appendChild(p1);
+      svg.appendChild(poly);
+      svg.appendChild(line);
+      a.appendChild(svg);
+      return a;
+    }
+
+    function clearResults() {
+      while (resultArea.firstChild) {
+        resultArea.removeChild(resultArea.firstChild);
+      }
+    }
+
+    function renderErrorCard(title, detail) {
+      clearResults();
+      const wrap = createEl("div", "result-section notice-card notice-error");
+      wrap.appendChild(createEl("div", "", title)).style.fontWeight = "800";
+      if (detail) {
+        const p = createEl("p", "", detail);
+        p.style.margin = "6px 0 0";
+        p.style.fontSize = "0.94rem";
+        wrap.appendChild(p);
+      }
+      resultArea.appendChild(wrap);
+    }
+
+    function buildStatusBadge(state, label) {
+      let cls = "badge-gray";
+      let prefix = "⚪ ";
+      if (state === "DONE" || state === "PASS") {
+        cls = "badge-green";
+        prefix = "🟢 ";
+      } else if (state === "PENDING") {
+        cls = "badge-yellow";
+        prefix = "🟡 ";
+      } else if (state === "REJECTED" || state === "UNSUBMITTED") {
+        cls = "badge-red";
+        prefix = "🔴 ";
+      } else if (state === "UNDONE") {
+        // B3 目前無連結時顯示柔和灰色標示
+        if (label && label.indexOf("連結尚未公告") !== -1) {
+          cls = "badge-gray";
+          prefix = "⚪ ";
+        } else {
+          cls = "badge-red";
+          prefix = "🔴 ";
+        }
+      } else if (state === "EXEMPT") {
+        cls = "badge-gray";
+        prefix = "⚪ ";
+      }
+      return createEl("span", "badge " + cls, prefix + label);
+    }
+
+    function buildStatusCardItem(title, courseObj, isCyber) {
+      const item = createEl("div", "status-item");
+      item.appendChild(createEl("div", "status-item-title", title));
+      item.appendChild(buildStatusBadge(courseObj.state, courseObj.label));
+
+      // 資安 3 小時已通過時一併顯示核定時數與最後審核日期
+      if (isCyber && courseObj.state === "PASS") {
+        const meta = createEl("div", "pass-meta");
+        const hoursText = (courseObj.hours !== null && courseObj.hours !== undefined)
+          ? (courseObj.hours + " 小時")
+          : "--";
+        meta.appendChild(createEl("div", "", "核定時數：" + hoursText));
+        meta.appendChild(createEl("div", "", "最後審核日期：" + (courseObj.updatedAt || "尚無紀錄")));
+        item.appendChild(meta);
+      }
+
+      return item;
+    }
+
+    function renderResult(data) {
+      clearResults();
+      const root = createEl("div", "result-section");
+
+      // 查無姓名
+      if (!data.found) {
+        const card = createEl("div", "notice-card notice-error");
+        const t = createEl("div", "", "查無此姓名");
+        t.style.fontWeight = "800";
+        t.style.fontSize = "1.05rem";
+        const p = createEl("p", "", data.message || "請確認中文全名是否輸入正確。");
+        p.style.margin = "6px 0 0";
+        p.style.fontSize = "0.94rem";
+        card.appendChild(t);
+        card.appendChild(p);
+        root.appendChild(card);
+        resultArea.appendChild(root);
+        return;
+      }
+
+      // 人事異動免訓狀態（柔和提示）
+      if (data.isLeave) {
+        const card = createEl("div", "card notice-leave");
+        const header = createEl("div", "person-header");
+        header.style.justifyContent = "center";
+        header.appendChild(createEl("h2", "person-name", data.name + " 老師，您好"));
+        header.appendChild(createEl("span", "year-pill", data.year + " 年度"));
+        card.appendChild(header);
+
+        const badge = createEl("span", "badge badge-gray", "⚪ 免訓");
+        badge.style.fontSize = "0.95rem";
+        badge.style.marginTop = "4px";
+        card.appendChild(badge);
+        card.appendChild(createEl("p", "leave-title", data.leaveMessage || "本年度免訓（依人事異動狀態）"));
+        card.appendChild(createEl("p", "leave-sub", "本年度無須參加各項指定數位與資安研習。"));
+
+        root.appendChild(card);
+        resultArea.appendChild(root);
+        return;
+      }
+
+      const courses = data.courses || {};
+      const outcome = data.outcome || {};
+      const cyber = courses.cyber || {};
+
+      // 1. 個人與四項狀態總覽卡
+      const summaryCard = createEl("div", "card");
+      const pHeader = createEl("div", "person-header");
+      pHeader.appendChild(createEl("h2", "person-name", data.name + " 老師，您好"));
+      pHeader.appendChild(createEl("span", "year-pill", data.year + " 年度查詢結果"));
+      summaryCard.appendChild(pHeader);
+
+      summaryCard.appendChild(createEl("h3", "section-title", "目前各項指定研習狀態"));
+
+      const grid = createEl("div", "status-grid");
+      if (courses.a3) {
+        grid.appendChild(buildStatusCardItem("A3 數位素養", courses.a3, false));
+      }
+      if (courses.b5) {
+        grid.appendChild(buildStatusCardItem("B5-1 生成式AI", courses.b5, false));
+      }
+      if (courses.b3) {
+        grid.appendChild(buildStatusCardItem("B3 研習", courses.b3, false));
+      }
+      if (courses.cyber) {
+        grid.appendChild(buildStatusCardItem(data.year + "年資安 3 小時", courses.cyber, true));
+      }
+      summaryCard.appendChild(grid);
+      root.appendChild(summaryCard);
+
+      // 2. 退回修正警示卡（只要資安狀態為退回修正即顯示原因與補訓連結）
+      if (cyber.state === "REJECTED") {
+        const rejectCard = createEl("div", "reject-card");
+        rejectCard.appendChild(createEl("h3", "reject-title", "🔴 年度資安證書退回修正"));
+
+        const reasonLabel = createEl("div", "", "退件原因：");
+        reasonLabel.style.fontSize = "0.88rem";
+        reasonLabel.style.fontWeight = "700";
+        reasonLabel.style.color = "#991b1b";
+        reasonLabel.style.marginBottom = "4px";
+        rejectCard.appendChild(reasonLabel);
+
+        rejectCard.appendChild(createEl("div", "reject-reason-box", cyber.reason || "（未填寫原因，請洽承辦單位確認）"));
+
+        if (isSafeHttpUrl(cyber.url)) {
+          const btnText = "前往補訓：" + (cyber.title || (data.year + "年資訊安全教育訓練"));
+          rejectCard.appendChild(createExternalLink(cyber.url, btnText, "btn-link btn-danger-link"));
+        } else {
+          rejectCard.appendChild(createEl("span", "no-url-note", "本年度資安 3 小時課程連結尚未公告"));
+        }
+
+        rejectCard.appendChild(createEl("p", "reject-hint", "補齊研習時數後，請點選下方「證書上傳系統」重新上傳證書。"));
+        root.appendChild(rejectCard);
+      }
+
+      // 3. 建議參加研習 / 完成狀態主卡
+      if (outcome.type === "DIGITAL_COURSE" || outcome.type === "CYBER_COURSE") {
+        const recCard = createEl("div", "rec-card rec-course");
+        recCard.appendChild(createEl("div", "rec-eyebrow", "下一步建議"));
+        recCard.appendChild(createEl("h3", "rec-heading", outcome.heading || "建議參加研習"));
+        recCard.appendChild(createEl("p", "rec-message", outcome.message || ""));
+
+        const course = outcome.course || {};
+        const courseBox = createEl("div", "course-box");
+        courseBox.appendChild(createEl("div", "course-name", course.title || ""));
+        if (course.description) {
+          courseBox.appendChild(createEl("p", "course-desc", course.description));
+        }
+
+        if (isSafeHttpUrl(course.url)) {
+          courseBox.appendChild(createExternalLink(
+            course.url,
+            course.buttonText || "前往上課",
+            "btn-link btn-primary-link"
+          ));
+        } else {
+          courseBox.appendChild(createEl("span", "no-url-note", "本年度課程連結尚未公告"));
+        }
+
+        recCard.appendChild(courseBox);
+        root.appendChild(recCard);
+      } else if (outcome.type === "CYBER_PENDING") {
+        const pendingCard = createEl("div", "rec-card rec-pending");
+        pendingCard.appendChild(createEl("div", "rec-eyebrow", "審核中"));
+        pendingCard.appendChild(createEl("h3", "rec-heading", "🟡 " + (outcome.heading || "年度資安證書審核中")));
+        pendingCard.appendChild(createEl("p", "rec-message", outcome.message || ""));
+        root.appendChild(pendingCard);
+      } else if (outcome.type === "ALL_DONE" || outcome.type === "ALL_AVAILABLE_DONE") {
+        const doneCard = createEl("div", "rec-card rec-done");
+        doneCard.appendChild(createEl("div", "rec-eyebrow", "已完成"));
+        doneCard.appendChild(createEl("h3", "rec-heading", "🟢 " + (outcome.heading || "本年度各項指定研習皆已完成")));
+        doneCard.appendChild(createEl("p", "rec-message", outcome.message || ""));
+
+        const detailBox = createEl("div", "done-detail-box");
+        const hoursText = (cyber.hours !== null && cyber.hours !== undefined) ? (cyber.hours + " 小時") : "--";
+        const hoursSpan = createEl("span");
+        hoursSpan.appendChild(document.createTextNode("核定時數："));
+        hoursSpan.appendChild(createEl("strong", "", hoursText));
+        detailBox.appendChild(hoursSpan);
+
+        const dateSpan = createEl("span");
+        dateSpan.appendChild(document.createTextNode("最後審核日期："));
+        dateSpan.appendChild(createEl("strong", "", cyber.updatedAt || "尚無紀錄"));
+        detailBox.appendChild(dateSpan);
+
+        doneCard.appendChild(detailBox);
+        root.appendChild(doneCard);
+      }
+
+      resultArea.appendChild(root);
+    }
+
+    async function handleSearch(event) {
+      if (event) event.preventDefault();
+      if (isRequesting) return;
+
+      if (!isApiConfigured()) {
+        configWarning.classList.remove("hidden");
+        renderErrorCard("系統尚未完成連線設定", "請先在 index.html 中設定 API_URL 後再進行查詢。");
+        return;
+      }
+
+      const cleanedName = nameInput.value.replace(/[\s\u3000]+/g, "").trim();
+      if (!cleanedName) {
+        renderErrorCard("請輸入姓名", "請在上方欄位輸入您的中文全名後再按查詢。");
+        nameInput.focus();
+        return;
+      }
+
+      setLoading(true);
+      clearResults();
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+      try {
+        const separator = API_URL.indexOf("?") === -1 ? "?" : "&";
+        const requestUrl = API_URL + separator + "name=" + encodeURIComponent(cleanedName);
+        const response = await fetch(requestUrl, {
+          method: "GET",
+          redirect: "follow",
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+        if (!data || data.success !== true) {
+          renderErrorCard("無法完成查詢", (data && data.message) ? data.message : "請稍後再試。");
+          return;
+        }
+
+        renderResult(data);
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          renderErrorCard("查詢逾時", "伺服器回應時間過長，請稍後再試一次。");
+        } else {
+          renderErrorCard("連線失敗", "暫時無法連線至查詢伺服器，請確認網路狀態後再試。");
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        setLoading(false);
+      }
+    }
+
+    // 初始化檢查
+    if (!isApiConfigured()) {
+      configWarning.classList.remove("hidden");
+    }
+
+    searchForm.addEventListener("submit", handleSearch);
+    nameInput.addEventListener("input", updateClearBtn);
+    clearBtn.addEventListener("click", () => {
+      nameInput.value = "";
+      updateClearBtn();
+      clearResults();
+      nameInput.focus();
+    });
+  </script>
+</body>
+</html>
